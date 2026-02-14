@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/product-detail.css' %}">
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="product-detail-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'dashboard:dashboard' %}">Bosh sahifa</a> /
+            <a href="{% url 'products:product_list' %}">Mahsulotlar</a> /
+            <span>{{ product.title }}</span>
+        </div>
+
+        <div class="product-detail-grid">
+            <div class="product-gallery">
+                <div class="main-product-image">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.title }}">
+                    {% else %}
+                    <img src="{% static 'favicon.ico' %}" alt="{{ product.title }}">
+                    {% endif %}
+                </div>
+                <div class="thumbnail-gallery">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" class="thumbnail-image active" alt="{{ product.title }}">
+                    {% endif %}
+                    {% for img in images %}
+                        {% if img.image %}
+                        <img src="{{ img.image.url }}" class="thumbnail-image" alt="{{ product.title }}">
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="product-info">
+                <h1 class="product-title">{{ product.title }}</h1>
+                <div class="product-rating-section">
+                    <div class="stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= avg_rating|floatformat:0 %}
+                                <span class="star filled">★</span>
+                            {% else %}
+                                <span class="star">★</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="rating-text">{{ avg_rating|default:0|floatformat:1 }} / 5 ({{ rating_count|default:0 }} ta)</span>
+                </div>
+
+                <div class="product-price-section">
+                    {% if product.disc_price %}
+                        <div class="current-price">{{ product.disc_price|floatformat:0 }} so'm</div>
+                        <div class="rating-text" style="text-decoration: line-through;">{{ product.price|floatformat:0 }} so'm</div>
+                    {% else %}
+                        <div class="current-price">{{ product.price|floatformat:0 }} so'm</div>
+                    {% endif %}
+                </div>
+
+                <p class="product-description">{{ product.desc }}</p>
+
+                <div class="product-options">
+                    <div class="option-group">
+                        <h3>O'lcham</h3>
+                        <div class="size-selector" id="size-options">
+                            {% if sizes %}
+                                {% for size in sizes %}
+                                    <div class="size-option {% if forloop.first %}active{% endif %}" data-size="{{ size }}">{{ size }}</div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="size-option active" data-size="Standart">Standart</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="option-group">
+                        <h3>Rang</h3>
+                        <div class="color-selector" id="colour-options">
+                            {% if colours %}
+                                {% for colour in colours %}
+                                    <div class="color-option {% if forloop.first %}active{% endif %}" title="{{ colour }}" data-colour="{{ colour }}" style="background: var(--gold);"></div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="color-option active" title="Classic" data-colour="Classic" style="background: var(--gold);"></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="option-group">
+                        <h3>Mavjud</h3>
+                        <div class="rating-text" id="variant-stock">—</div>
+                    </div>
+                    <div class="option-group">
+                        <h3>Miqdor</h3>
+                        <div class="quantity-selector">
+                            <button type="button" class="qty-btn" id="minus">-</button>
+                            <input type="number" class="qty-input" id="quantity" name="quantity" value="1" min="1">
+                            <button type="button" class="qty-btn" id="plus">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-actions">
+                    <form method="post" action="{% url 'products:add_to_cart' product.id %}" class="add-to-cart-btn">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <input type="hidden" name="quantity" id="quantity-hidden" value="1">
+                        <input type="hidden" name="size" id="size-hidden" value="">
+                        <input type="hidden" name="colour" id="colour-hidden" value="">
+                        <button type="submit" class="btn btn-primary">Savatga qo'shish</button>
+                    </form>
+                    <form action="{% url 'users:addremovewishlist' product.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="wishlist-btn {% if product.id in wishlist_ids %}active{% endif %}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="product-features">
+                    <div class="feature">✓ Premium sifat va material</div>
+                    <div class="feature">✓ 24/7 mijozlarga xizmat</div>
+                    <div class="feature">✓ Tez yetkazib berish</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-tabs">
+            <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="desc">Tavsif</button>
+                <button class="tab-btn" data-tab="details">Tafsilotlar</button>
+                <button class="tab-btn" data-tab="reviews">Fikrlar</button>
+            </div>
+            <div class="tab-content active" id="desc">
+                <h3>Mahsulot tavsifi</h3>
+                <p>{{ product.desc }}</p>
+            </div>
+            <div class="tab-content" id="details">
+                <h3>Asosiy ma'lumotlar</h3>
+                <table class="details-table">
+                    <tr><td>Kategoriya</td><td>{{ product.category }}</td></tr>
+                    <tr><td>O'lcham</td><td>{% if sizes %}{{ sizes|join:", " }}{% else %}Standart{% endif %}</td></tr>
+                    <tr><td>Rang</td><td>{% if colours %}{{ colours|join:", " }}{% else %}Classic{% endif %}</td></tr>
+                    <tr><td>Mavjud</td><td>{{ product.quantity }} dona</td></tr>
+                </table>
+            </div>
+            <div class="tab-content" id="reviews">
+                <div class="reviews-header">
+                    <div>
+                        <h3>Foydalanuvchi fikrlari</h3>
+                        <p class="rating-text">{{ avg_rating|default:0|floatformat:1 }} / 5 · {{ rating_count|default:0 }} ta fikr</p>
+                    </div>
+                </div>
+
+                <div class="review-form-card">
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'comments:add-comment' product.id %}">
+                            {% csrf_token %}
+                            <div class="review-form-grid">
+                                <div class="rating-input">
+                                    <span>Baholang:</span>
+                                    <div class="star-input">
+                                        {% for i in "54321" %}
+                                            <input type="radio" id="star{{ i }}" name="stars" value="{{ i }}"
+                                                {% if user_comment and user_comment.rating|stringformat:"s" == i %}checked{% elif not user_comment and i == "5" %}checked{% endif %}>
+                                            <label for="star{{ i }}">★</label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="review-textarea">
+                                    <textarea name="text" rows="4" placeholder="Mahsulot haqida fikringiz..." required>{{ user_comment.content|default:'' }}</textarea>
+                                </div>
+                            </div>
+                            <div class="review-form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    {% if user_comment %}Fikrni yangilash{% else %}Fikr qoldirish{% endif %}
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="review-login-hint">
+                            Fikr qoldirish uchun <a href="{% url 'users:login' %}">tizimga kiring</a>.
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="reviews-list">
+                    {% if comments %}
+                    {% for comment in comments %}
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="reviewer-meta">
+                                <span class="reviewer-name">{{ comment.user.get_full_name|default:comment.user.username }}</span>
+                                <span class="review-date">{{ comment.created_at|date:"d.m.Y" }}</span>
+                            </div>
+                            <div class="review-stars">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= comment.rating %}
+                                        <span class="star filled">★</span>
+                                    {% else %}
+                                        <span class="star">★</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="review-text">{{ comment.content }}</div>
+                        {% if user.is_authenticated %}
+                        {% if comment.user == user or user.is_staff %}
+                            <form method="post" action="{% url 'comments:delete-comment' comment.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline btn-sm">O'chirish</button>
+                            </form>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="review-empty">Hozircha fikrlar yo'q. Birinchi bo‘lib fikr qoldiring.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if related_products %}
+        <div class="products-grid">
+            {% for item in related_products %}
+            <div class="product-card">
+                <div class="product-image">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                    {% else %}
+                    <img src="{% static 'favicon.ico' %}" alt="{{ item.title }}">
+                    {% endif %}
+                    <div class="product-overlay">
+                        <a href="{% url 'products:product_detail' item.id %}" class="btn btn-white">Batafsil</a>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ item.title }}</h3>
+                    <p class="product-category">{{ item.category }}</p>
+                    <div class="product-price">
+                        <span class="price">{{ item.price|floatformat:0 }} so'm</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const variants = [
+    {% for v in variants %}
+        {size: "{{ v.size|escapejs }}", colour: "{{ v.colour|escapejs }}", qty: {{ v.quantity }}},
+    {% endfor %}
+];
+
+const colourMap = {
+    black: '#111111',
+    white: '#f5f5f5',
+    red: '#b21f1f',
+    blue: '#1f4fb2',
+    green: '#1f7a3a',
+    beige: '#e8d8c3',
+    brown: '#6b4a2e',
+    gray: '#8a8a8a',
+    grey: '#8a8a8a',
+    gold: '#d4af37'
+};
+
+document.querySelectorAll('#colour-options .color-option').forEach(btn => {
+    const name = (btn.dataset.colour || '').toLowerCase();
+    if (colourMap[name]) {
+        btn.style.background = colourMap[name];
+    }
+});
+
+function updateVariantStock() {
+    const sizeEl = document.querySelector('#size-options .size-option.active');
+    const colourEl = document.querySelector('#colour-options .color-option.active');
+    const stockEl = document.getElementById('variant-stock');
+    const addBtn = document.querySelector('.add-to-cart-btn button');
+    const sizeHidden = document.getElementById('size-hidden');
+    const colourHidden = document.getElementById('colour-hidden');
+    if (!stockEl) return;
+    const size = sizeEl ? sizeEl.dataset.size : '';
+    const colour = colourEl ? colourEl.dataset.colour : '';
+    const match = variants.find(v => v.size === size && v.colour === colour);
+    if (sizeHidden) sizeHidden.value = size || '';
+    if (colourHidden) colourHidden.value = colour || '';
+    if (match && match.qty > 0) {
+        stockEl.textContent = `${match.qty} dona`;
+        if (addBtn) addBtn.disabled = false;
+    } else {
+        if (variants.length > 0) {
+            stockEl.textContent = 'Mavjud emas';
+            if (addBtn) addBtn.disabled = true;
+        } else {
+            stockEl.textContent = '—';
+            if (addBtn) addBtn.disabled = false;
+        }
+    }
+}
+
+document.querySelectorAll('#size-options .size-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('#size-options .size-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateVariantStock();
+    });
+});
+
+document.querySelectorAll('#colour-options .color-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('#colour-options .color-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateVariantStock();
+    });
+});
+
+updateVariantStock();
+
+const plus = document.getElementById("plus");
+const minus = document.getElementById("minus");
+const qty = document.getElementById("quantity");
+const qtyHidden = document.getElementById("quantity-hidden");
+
+if (plus && minus && qty) {
+    plus.onclick = ()=> {
+        qty.value++;
+        if (qtyHidden) qtyHidden.value = qty.value;
+    };
+    minus.onclick = ()=> { 
+        if(qty.value>1) qty.value--; 
+        if (qtyHidden) qtyHidden.value = qty.value;
+    };
+}
+
+const tabs = document.querySelectorAll('.tab-btn');
+const contents = document.querySelectorAll('.tab-content');
+tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+        tabs.forEach(b => b.classList.remove('active'));
+        contents.forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(btn.dataset.tab);
+        if (target) target.classList.add('active');
+    });
+});
+</script>
+{% endblock %}

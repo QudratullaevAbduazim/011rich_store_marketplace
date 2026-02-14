@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mahsulotlar - Rich Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Mahsulotlar</h1>
+        <p>Premium erkaklar kiyimlari kolleksiyasi</p>
+    </div>
+</div>
+
+<section class="products-section">
+    <div class="container">
+        <div class="products-layout">
+            <aside class="filters-sidebar">
+                <form id="filters-form" method="get">
+                    <input type="hidden" name="q" value="{{ q }}">
+                    <div class="filter-group">
+                        <h3 class="filter-title">Kategoriyalar</h3>
+                        <div class="filter-options">
+                            {% for category in categories %}
+                            <label class="filter-option">
+                                <input type="checkbox" name="category" value="{{ category.id }}" {% if category.id|stringformat:"s" in selected_categories %}checked{% endif %}>
+                                <span>{{ category.name }}</span>
+                                <span class="count">({{ category.product_count }})</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3 class="filter-title">Narx oralig'i</h3>
+                        <div class="price-range">
+                            <input id="priceMin" type="range" name="price_min" min="0" max="5000000" step="50000" value="{{ selected_price_min|default:0 }}" class="price-slider">
+                            <input id="priceMax" type="range" name="price_max" min="0" max="5000000" step="50000" value="{{ selected_price_max|default:5000000 }}" class="price-slider">
+                            <div class="price-values">
+                                <span id="priceMinValue">0 so'm</span>
+                                <span id="priceMaxValue">5,000,000 so'm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 30px;">Filtrlarni qo'llash</button>
+                </form>
+            </aside>
+
+            <div class="products-main">
+                <div class="products-toolbar">
+                    <div class="results-info">
+                        <p>Jami <strong>{{ products.count }}</strong> ta mahsulot topildi</p>
+                    </div>
+                    <div class="sort-options">
+                        <label>Saralash:</label>
+                        <select class="sort-select" name="sort" form="filters-form" onchange="this.form.submit()">
+                            <option value="">Ommabop</option>
+                            <option value="new" {% if selected_sort == 'new' %}selected{% endif %}>Yangi qo'shilgan</option>
+                            <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Narx: Pastdan yuqoriga</option>
+                            <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Narx: Yuqoridan pastga</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="products-grid">
+                    {% for product in products %}
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                            <div class="product-overlay">
+                                <a href="{% url 'products:product_detail' product.id %}" class="btn btn-white">Batafsil</a>
+                            </div>
+                            {% if product.is_new %}<span class="product-badge">Yangi</span>{% endif %}
+                            <form action="{% url 'users:addremovewishlist' product.id %}" method="post">
+                                {% csrf_token %}                                
+                                {% if product.id in wishlist_ids %}
+                                    <button type="submit" class="wishlist-btn active" data-product-id="{{ product.id }}">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+                                {% else %}
+                                    <button type="submit" class="wishlist-btn" data-product-id="{{ product.id }}">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                {% endif %}
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-name">{{ product.name }}</h3>
+                            <p class="product-category">{{ product.category }}</p>
+                            <div class="product-rating">
+                                <div class="stars">{% for i in "12345" %}★{% endfor %}</div>
+                                <span>({{ product.reviews_count }})</span>
+                            </div>
+                            <div class="product-price">
+                                <span class="price">{{ product.price|floatformat:0 }} so'm</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <div class="pagination">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}" class="page-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 18l-6-6 6-6"/>
+                        </svg>
+                    </a>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                    <a href="?page={{ num }}" class="page-btn {% if page_obj.number == num %}active{% endif %}">{{ num }}</a>
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="page-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var priceMin = document.getElementById('priceMin');
+        var priceMax = document.getElementById('priceMax');
+        var priceMinValue = document.getElementById('priceMinValue');
+        var priceMaxValue = document.getElementById('priceMaxValue');
+        if (!priceMin || !priceMax || !priceMinValue || !priceMaxValue) return;
+
+        function formatPrice(value) {
+            return new Intl.NumberFormat('uz-UZ').format(value) + " so'm";
+        }
+
+        function clampRanges() {
+            var minVal = parseInt(priceMin.value, 10);
+            var maxVal = parseInt(priceMax.value, 10);
+            if (minVal > maxVal) {
+                var temp = minVal;
+                minVal = maxVal;
+                maxVal = temp;
+                priceMin.value = minVal;
+                priceMax.value = maxVal;
+            }
+            priceMinValue.textContent = formatPrice(minVal);
+            priceMaxValue.textContent = formatPrice(maxVal);
+        }
+
+        clampRanges();
+        priceMin.addEventListener('input', clampRanges);
+        priceMax.addEventListener('input', clampRanges);
+        priceMin.addEventListener('change', function () {
+            var form = document.getElementById('filters-form');
+            if (form) form.submit();
+        });
+        priceMax.addEventListener('change', function () {
+            var form = document.getElementById('filters-form');
+            if (form) form.submit();
+        });
+    })();
+</script>
+{% endblock %}

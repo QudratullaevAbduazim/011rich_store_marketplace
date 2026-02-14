@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Sevimlilar - Rich Store{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/products.css' %}">{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1>Sevimli mahsulotlarim</h1><p>Siz saqlagan mahsulotlar</p></div></div>
+<section class="products-section"><div class="container">
+{% if wishlists %}
+<div class="products-grid">
+{% for item in wishlists %}
+<div class="product-card">
+<div class="product-image"><img src="{{ item.product.image.url }}" alt="{{ item.product.title }}">
+            <div class="product-overlay"><a href="{% url 'products:product_detail' item.id %}" class="btn btn-white">Batafsil</a></div>
+            <form action="{% url 'users:addremovewishlist' item.product.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="wishlist-btn active" data-product-id="{{ item.product.id }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+            </form>
+</div>
+<div class="product-info"><h3 class="product-name">{{ item.product.title }}</h3><p class="product-category">{{ item.product.category }}</p>
+<div class="product-price"><span class="price">{{ item.product.price|floatformat:0 }} so'm</span></div>
+</div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+<h2>Sevimli mahsulotlar yo'q</h2><p>Mahsulotlarga ♡ belgisini bosing va ular bu yerda saqlanadi</p>
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary">Mahsulotlarni ko'rish</a>
+</div>
+{% endif %}
+</div></section>
+{% endblock %}

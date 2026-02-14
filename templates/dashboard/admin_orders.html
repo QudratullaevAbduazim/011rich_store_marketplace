@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Buyurtmalar - Rich Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="container-fluid">
+        <div class="dashboard-layout">
+            <aside class="dashboard-sidebar">
+                <div class="sidebar-menu">
+                    <a href="{% url 'dashboard:admin-pannel' %}" class="menu-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="{% url 'dashboard:admin-products' %}" class="menu-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        </svg>
+                        Mahsulotlar
+                    </a>
+                    <a href="{% url 'dashboard:admin-orders' %}" class="menu-item active">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line>
+                        </svg>
+                        Buyurtmalar
+                    </a>
+                    <a href="{% url 'dashboard:admin-stats' %}" class="menu-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3v18h18"></path>
+                            <path d="M7 14l3-3 4 4 5-6"></path>
+                        </svg>
+                        Statistika
+                    </a>
+                </div>
+            </aside>
+
+            <main class="dashboard-main">
+                <div class="dashboard-header">
+                    <h1>Buyurtmalar</h1>
+                </div>
+
+                <div class="dashboard-table">
+                    <div class="table-header">
+                        <h2>Hamma buyurtmalar</h2>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr><th>#</th><th>Mijoz</th><th>Telefon</th><th>Jami</th><th>To'lov</th><th>Status</th><th>Amal</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.user.get_full_name|default:order.user.username }}</td>
+                                <td>{{ order.phone|default:"-" }}</td>
+                                <td>{{ order.total|floatformat:0 }} so'm</td>
+                                <td>
+                                    {% if order.payment_obj %}
+                                        <span class="badge {% if order.payment_obj.status == 'approved' %}success{% elif order.payment_obj.status == 'rejected' %}warning{% else %}pending{% endif %}">
+                                            {{ order.payment_obj.get_status_display }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge warning">Yuborilmagan</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="post" action="{% url 'dashboard:update-order-status' order.id %}">
+                                        {% csrf_token %}
+                                        <select name="status" class="status-select">
+                                            {% for key,label in status_choices %}
+                                            <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-outline btn-sm">Saqlash</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-outline btn-sm" onclick="openOrderModal({{ order.id }})">Ko‘rish</button>
+                                </td>
+                            </tr>
+                            <template id="order-detail-{{ order.id }}">
+                                <div class="order-detail">
+                                    <div class="order-detail-head">
+                                        <div>
+                                            <h3>Buyurtma #{{ order.id }}</h3>
+                                            <p>{{ order.created_at|date:"d.m.Y H:i" }}</p>
+                                        </div>
+                                        <span class="order-status status-{{ order.status }}">{{ order.get_status_display }}</span>
+                                    </div>
+                                    <div class="order-detail-grid">
+                                        <div>
+                                            <div><strong>Mijoz:</strong> {{ order.user.get_full_name|default:order.user.username }}</div>
+                                            <div><strong>Telefon:</strong> {{ order.phone|default:"-" }}</div>
+                                            <div><strong>Manzil:</strong> {{ order.address|default:"-" }}</div>
+                                            <div><strong>To'lov:</strong> {{ order.get_payment_method_display }}</div>
+                                        </div>
+                                        <div>
+                                            <div><strong>Jami:</strong> {{ order.total|floatformat:0 }} so'm</div>
+                                            <div><strong>Status:</strong> {{ order.get_status_display }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="order-payment-box">
+                                        <h4>To'lov ma'lumotlari</h4>
+                                        {% if order.payment_obj %}
+                                            <div class="order-payment-meta">
+                                                <div><strong>To'lov holati:</strong> {{ order.payment_obj.get_status_display }}</div>
+                                                <div><strong>Yuborilgan vaqt:</strong> {{ order.payment_obj.created_at|date:"d.m.Y H:i" }}</div>
+                                            </div>
+                                            {% if order.payment_obj.receipt %}
+                                                <a href="{{ order.payment_obj.receipt.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                                                    Checkni ochish
+                                                </a>
+                                                <div class="receipt-preview">
+                                                    <img src="{{ order.payment_obj.receipt.url }}" alt="To'lov cheki">
+                                                </div>
+                                            {% endif %}
+                                        {% else %}
+                                            <p class="item-meta">Foydalanuvchi hali to'lov chekini yubormagan.</p>
+                                        {% endif %}
+                                    </div>
+                                    <div class="order-detail-items">
+                                        {% for item in order.order_items.all %}
+                                        <div class="order-detail-item">
+                                            <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}">
+                                            <div>
+                                                <div class="item-title">{{ item.product.title }}</div>
+                                                <div class="item-meta">{{ item.size|default:"-" }} / {{ item.colour|default:"-" }} × {{ item.quantity }}</div>
+                                            </div>
+                                            <div class="item-price">{{ item.total_price|floatformat:0 }} so'm</div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </template>
+                            {% empty %}
+                            <tr><td colspan="7">Buyurtmalar yo'q</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="order-detail-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Buyurtma tafsilotlari</h2>
+            <button class="close-modal" onclick="closeOrderModal()">&times;</button>
+        </div>
+        <div class="product-form" id="order-detail-body"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openOrderModal(orderId) {
+    var tpl = document.getElementById('order-detail-' + orderId);
+    var body = document.getElementById('order-detail-body');
+    if (!tpl || !body) return;
+    body.innerHTML = tpl.innerHTML;
+    document.getElementById('order-detail-modal').style.display = 'flex';
+}
+function closeOrderModal() {
+    document.getElementById('order-detail-modal').style.display = 'none';
+}
+</script>
+{% endblock %}

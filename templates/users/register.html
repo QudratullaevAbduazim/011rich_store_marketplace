@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ro'yxatdan o'tish - Rich Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-section">
+    <div class="auth-container">
+        <div class="auth-image">
+            <img src="https://images.unsplash.com/photo-1490367532201-b9bc1dc483f6?w=800&h=1000&fit=crop" alt="Fashion">
+        </div>
+
+        <div class="auth-forms">
+            <div class="form-container">
+                <h2>Ro'yxatdan o'tish</h2>
+                <p class="form-subtitle">Yangi hisob yarating</p>
+
+                <form method="post" action="{% url 'users:register' %}">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ism</label>
+                            <input type="text" name="first_name" placeholder="Ismingiz" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Familiya</label>
+                            <input type="text" name="last_name" placeholder="Familiyangiz" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telefon</label>
+                        <input type="tel" name="phone" placeholder="+998 90 123 45 67" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Parol</label>
+                        <input type="password" name="password1" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Parolni tasdiqlang</label>
+                        <input type="password" name="password2" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Ro'yxatdan o'tish</button>
+                </form>
+
+                <p class="switch-form">
+                    Allaqachon hisobingiz bormi?
+                    <a href="{% url 'users:login' %}">Kirish</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Buyurtma qabul qilindi - Rich Store{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/checkout.css' %}">{% endblock %}
+{% block content %}
+<div class="success-section"><div class="container">
+<div class="success-content">
+<div class="success-icon"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+<h1>Buyurtmangiz qabul qilindi!</h1>
+<p class="success-subtitle">Buyurtma raqami: <strong>#{{ order.id }}</strong></p>
+<p>Rahmat! Sizning buyurtmangiz muvaffaqiyatli qabul qilindi. Tez orada sizga qo'ng'iroq qilamiz.</p>
+<div class="success-details">
+<div class="detail-item"><strong>Jami summa:</strong> {{ order.total|floatformat:0 }} so'm</div>
+<div class="detail-item"><strong>To'lov usuli:</strong> {{ order.get_payment_method_display }}</div>
+<div class="detail-item"><strong>Manzil:</strong> {{ order.address }}</div>
+</div>
+<div class="success-actions">
+<a href="{% url 'payments:orders' %}" class="btn btn-primary">Buyurtmalarimni ko'rish</a>
+<a href="{% url 'products:product_list' %}" class="btn btn-outline">Xaridni davom ettirish</a>
+</div>
+</div>
+</div></div>
+{% endblock %}

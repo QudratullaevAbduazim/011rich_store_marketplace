@@ -1,0 +1,412 @@
+<!-- Add Product Modal -->
+<div class="modal" id="add-product-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Yangi mahsulot qo'shish</h2>
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+        </div>
+
+        <form class="product-form" method="post" action="{% url 'dashboard:add-product' %}" enctype="multipart/form-data" id="add-product-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+
+            {% with form=add_product_form errs=add_product_errors %}
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Mahsulot nomi *</label>
+                    <input type="text" name="title" value="{{ form.title|default:'' }}" required>
+                    {% if errs.title %}<div class="field-error">{{ errs.title }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label>Kategoriya *</label>
+                    <select name="category" required>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}" {% if form.category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if errs.category %}<div class="field-error">{{ errs.category }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label>Narx (so'm) *</label>
+                    <input type="number" name="price" step="0.01" value="{{ form.price|default:'' }}" required>
+                    {% if errs.price %}<div class="field-error">{{ errs.price }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label>Chegirma narxi</label>
+                    <input type="number" name="disc_price" step="0.01" value="{{ form.disc_price|default:'' }}">
+                    {% if errs.disc_price %}
+                    <div class="field-error">{{ errs.disc_price }}</div>
+                    {% else %}
+                    <div class="field-help">Bo'sh qoldirsangiz oddiy narx ishlatiladi.</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label>Soni</label>
+                    <input type="number" name="quantity" value="0" readonly>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Tavsif</label>
+                <textarea name="desc" rows="4">{{ form.desc|default:'' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label>Variantlar (size, color, qty)</label>
+                <div id="variant-rows" class="variant-rows"></div>
+                <button type="button" class="variant-add-btn" onclick="addVariantRow()">+ Variant qo‘shish</button>
+                <textarea name="variants" id="variants-input" rows="4" style="display:none;">{{ form.variants|default:'' }}</textarea>
+                {% if errs.variants %}<div class="field-error">{{ errs.variants }}</div>{% endif %}
+            </div>
+
+            <!-- Main Image -->
+            <div class="form-group">
+                <label>Asosiy rasm *</label>
+                <input type="file" name="image" accept="image/*" required>
+                {% if errs.image %}<div class="field-error">{{ errs.image }}</div>{% endif %}
+            </div>
+
+            <!-- Multiple Images -->
+            <div class="form-group">
+                <label>Qo'shimcha rasmlar *</label>
+                <input type="file" name="images" multiple accept="image/*">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Bekor qilish</button>
+                <button type="submit" class="btn btn-primary">Saqlash</button>
+            </div>
+            {% endwith %}
+        </form>
+    </div>
+</div>
+
+<!-- Update Product Modal -->
+<div class="modal" id="update-product-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Mahsulotni yangilash</h2>
+            <button class="close-modal" onclick="closeUpdateModal()">&times;</button>
+        </div>
+
+        <form class="product-form" method="post" action="#" enctype="multipart/form-data" id="update-product-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Mahsulot nomi *</label>
+                    <input type="text" name="title" id="update-title" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Kategoriya *</label>
+                    <select name="category" id="update-category" required>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Narx (so'm) *</label>
+                    <input type="number" name="price" step="0.01" id="update-price" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Chegirma narxi</label>
+                    <input type="number" name="disc_price" step="0.01" id="update-disc-price">
+                </div>
+
+                <div class="form-group">
+                    <label>Soni</label>
+                    <input type="number" name="quantity" id="update-quantity" readonly>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Tavsif</label>
+                <textarea name="desc" rows="4" id="update-desc"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Variantlar (size, color, qty)</label>
+                <div id="variant-rows-update" class="variant-rows"></div>
+                <button type="button" class="variant-add-btn" onclick="addVariantRow('update')">+ Variant qo‘shish</button>
+                <textarea name="variants" id="variants-input-update" rows="4" style="display:none;"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Asosiy rasm</label>
+                <input type="file" name="image" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label>Qo'shimcha rasmlar</label>
+                <input type="file" name="images" multiple accept="image/*">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeUpdateModal()">Bekor qilish</button>
+                <button type="submit" class="btn btn-primary">Yangilash</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="modal" id="add-category-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Kategoriya qo'shish</h2>
+            <button class="close-modal" onclick="closeCategoryModal()">&times;</button>
+        </div>
+
+        <form class="product-form" method="post" action="{% url 'dashboard:add-category' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Kategoriya nomi *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Rasm</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeCategoryModal()">Bekor qilish</button>
+                <button type="submit" class="btn btn-primary">Saqlash</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Card Modal -->
+<div class="modal" id="add-card-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Bank kartani qo'shish</h2>
+            <button class="close-modal" onclick="closeCardModal()">&times;</button>
+        </div>
+
+        <form class="product-form" method="post" action="{% url 'dashboard:add-card' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Karta raqami *</label>
+                    <input type="text" name="number" maxlength="20" placeholder="8600 1234 5678 9012" required>
+                </div>
+                <div class="form-group">
+                    <label>Karta egasi *</label>
+                    <input type="text" name="name" placeholder="RICH STORE" required>
+                </div>
+                <div class="form-group">
+                    <label>Bank / Turi *</label>
+                    <input type="text" name="type" placeholder="Kapitalbank / HUMO" required>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeCardModal()">Bekor qilish</button>
+                <button type="submit" class="btn btn-primary">Saqlash</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Update Card Modal -->
+<div class="modal" id="update-card-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Kartani yangilash</h2>
+            <button class="close-modal" onclick="closeUpdateCardModal()">&times;</button>
+        </div>
+
+        <form class="product-form" method="post" action="#" id="update-card-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Karta raqami *</label>
+                    <input type="text" name="number" id="update-card-number" required>
+                </div>
+                <div class="form-group">
+                    <label>Karta egasi *</label>
+                    <input type="text" name="name" id="update-card-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Bank / Turi *</label>
+                    <input type="text" name="type" id="update-card-type" required>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeUpdateCardModal()">Bekor qilish</button>
+                <button type="submit" class="btn btn-primary">Saqlash</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showAddProductModal() { document.getElementById('add-product-modal').style.display = 'flex'; }
+function closeModal() { document.getElementById('add-product-modal').style.display = 'none'; }
+function showAddCategoryModal() { document.getElementById('add-category-modal').style.display = 'flex'; }
+function closeCategoryModal() { document.getElementById('add-category-modal').style.display = 'none'; }
+function showAddCardModal() { document.getElementById('add-card-modal').style.display = 'flex'; }
+function closeCardModal() { document.getElementById('add-card-modal').style.display = 'none'; }
+function showUpdateCardModal(el) {
+    var modal = document.getElementById('update-card-modal');
+    var form = document.getElementById('update-card-form');
+    if (!modal || !form) return;
+    var id = el.dataset.id;
+    if (!id) {
+        showAddCardModal();
+        return;
+    }
+    form.action = "{% url 'dashboard:update-card' 0 %}".replace('/0/', '/' + id + '/');
+    document.getElementById('update-card-number').value = el.dataset.number || '';
+    document.getElementById('update-card-name').value = el.dataset.name || '';
+    document.getElementById('update-card-type').value = el.dataset.type || '';
+    modal.style.display = 'flex';
+}
+function closeUpdateCardModal() { document.getElementById('update-card-modal').style.display = 'none'; }
+
+function showUpdateProductModal(btn) {
+    var modal = document.getElementById('update-product-modal');
+    var form = document.getElementById('update-product-form');
+    if (!modal || !form) return;
+    form.action = btn.dataset.url;
+    document.getElementById('update-title').value = btn.dataset.title || '';
+    document.getElementById('update-desc').value = btn.dataset.desc || '';
+    document.getElementById('update-price').value = btn.dataset.price || '';
+    document.getElementById('update-disc-price').value = btn.dataset.discPrice || '';
+    document.getElementById('update-quantity').value = btn.dataset.quantity || '';
+    document.getElementById('update-category').value = btn.dataset.category || '';
+    resetVariantRows('update');
+    var parsed = false;
+    var decodeUnicodeEscapes = function (str) {
+        return str.replace(/\\u([0-9a-fA-F]{4})/g, function (_, code) {
+            return String.fromCharCode(parseInt(code, 16));
+        });
+    };
+    if (btn.dataset.variantsJson) {
+        try {
+            var jsonRaw = btn.dataset.variantsJson;
+            jsonRaw = decodeUnicodeEscapes(jsonRaw);
+            var list = JSON.parse(jsonRaw);
+            if (Array.isArray(list)) {
+                list.forEach(function (item) {
+                    addVariantRow('update', item.size || '', item.colour || '', item.quantity || '');
+                });
+                parsed = true;
+            }
+        } catch (e) {
+            parsed = false;
+        }
+    }
+    if (!parsed && btn.dataset.variants) {
+        var raw = btn.dataset.variants;
+        // normalize possible escaped newlines
+        raw = raw.replace(/\\r/g, '').replace(/\\n/g, '\n');
+        raw = decodeUnicodeEscapes(raw);
+        var lines = raw.split('\n');
+        lines.forEach(function (line) {
+            var parts = line.split(',');
+            if (parts.length === 3) {
+                addVariantRow('update', parts[0], parts[1], parts[2]);
+            }
+        });
+    }
+    modal.style.display = 'flex';
+}
+function closeUpdateModal() { document.getElementById('update-product-modal').style.display = 'none'; }
+
+function addVariantRow(type, sizeVal, colourVal, qtyVal) {
+    var containerId = type === 'update' ? 'variant-rows-update' : 'variant-rows';
+    var container = document.getElementById(containerId);
+    if (!container) return;
+    var row = document.createElement('div');
+    row.className = 'variant-row';
+    row.innerHTML =
+        '<input type="text" class="variant-size" placeholder="Size" value="' + (sizeVal || '') + '">' +
+        '<input type="text" class="variant-colour" placeholder="Color" value="' + (colourVal || '') + '">' +
+        '<input type="number" class="variant-qty" placeholder="Qty" min="0" value="' + (qtyVal || '') + '">' +
+        '<button type="button" class="variant-remove" onclick="this.parentElement.remove()">&times;</button>';
+    container.appendChild(row);
+}
+
+function resetVariantRows(type) {
+    var containerId = type === 'update' ? 'variant-rows-update' : 'variant-rows';
+    var container = document.getElementById(containerId);
+    if (container) container.innerHTML = '';
+}
+
+function serializeVariants(type) {
+    var containerId = type === 'update' ? 'variant-rows-update' : 'variant-rows';
+    var outputId = type === 'update' ? 'variants-input-update' : 'variants-input';
+    var container = document.getElementById(containerId);
+    var output = document.getElementById(outputId);
+    if (!container || !output) return;
+    var lines = [];
+    container.querySelectorAll('.variant-row').forEach(function (row) {
+        var size = row.querySelector('.variant-size').value.trim();
+        var colour = row.querySelector('.variant-colour').value.trim();
+        var qty = row.querySelector('.variant-qty').value.trim();
+        if (size && colour && qty !== '') {
+            lines.push([size, colour, qty].join(','));
+        }
+    });
+    output.value = lines.join('\n');
+}
+
+var addForm = document.getElementById('add-product-form');
+if (addForm) {
+    var initialVariantsRaw = (document.getElementById('variants-input').value || '').trim();
+    if (initialVariantsRaw) {
+        resetVariantRows();
+        initialVariantsRaw.split('\n').forEach(function (line) {
+            var parts = line.split(',');
+            if (parts.length === 3) {
+                addVariantRow('', parts[0].trim(), parts[1].trim(), parts[2].trim());
+            }
+        });
+    }
+
+    addForm.addEventListener('submit', function () {
+        serializeVariants();
+    });
+}
+var updateForm = document.getElementById('update-product-form');
+if (updateForm) {
+    updateForm.addEventListener('submit', function () {
+        serializeVariants('update');
+    });
+}
+
+window.showAddProductModal = showAddProductModal;
+window.closeModal = closeModal;
+window.showUpdateProductModal = showUpdateProductModal;
+window.closeUpdateModal = closeUpdateModal;
+window.showAddCategoryModal = showAddCategoryModal;
+window.closeCategoryModal = closeCategoryModal;
+window.showAddCardModal = showAddCardModal;
+window.closeCardModal = closeCardModal;
+window.showUpdateCardModal = showUpdateCardModal;
+window.closeUpdateCardModal = closeUpdateCardModal;
+
+{% if add_product_errors %}
+showAddProductModal();
+{% endif %}
+</script>

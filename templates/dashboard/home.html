@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Rich Store - Bosh sahifa{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-background">
+        <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-text">
+            <h1 class="hero-title">
+                <span class="title-line">Nafis</span>
+                <span class="title-line">Uslub</span>
+                <span class="title-line">Har Kun</span>
+            </h1>
+            <p class="hero-subtitle">Premium erkaklar kiyimlari kolleksiyasi</p>
+            <div class="hero-buttons">
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary">Kolleksiyani ko'rish</a>
+                <a href="#featured" class="btn btn-outline">Yangiliklar</a>
+            </div>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Mahsulotlar</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Premium sifat</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Xizmat</div>
+            </div>
+        </div>
+    </div>
+    <div class="scroll-indicator">
+        <div class="scroll-line"></div>
+        <span>Scroll</span>
+    </div>
+</section>
+
+<!-- Latest Products -->
+<section class="featured" id="featured">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Eng so'nggi mahsulotlar</h2>
+            <a href="{% url 'products:product_list' %}" class="view-all">
+                Hammasini ko'rish
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        
+        <div class="products-grid">
+            {% for product in latest_products %}
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    <div class="product-overlay">
+                        <a href="{% url 'products:product_detail' product.id %}" class="btn btn-white">Batafsil</a>
+                    </div>
+                    {% if product.is_new %}
+                    <span class="product-badge">Yangi</span>
+                    {% endif %}
+                    {% if product.is_bestseller %}
+                    <span class="product-badge bestseller">Top</span>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-category">{{ product.category }}</p>
+                    <div class="product-price">
+                        <span class="price">{{ product.price|floatformat:0 }} so'm</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="categories" id="categories">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Kategoriyalar</h2>
+        </div>
+        
+        <div class="categories-grid">
+            {% for category in categories %}
+            <div class="category-card">
+                <div class="category-image">
+                    {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1490367532201-b9bc1dc483f6?w=800&h=1000&fit=crop" alt="{{ category.name }}">
+                    {% endif %}
+                    <div class="category-overlay"></div>
+                </div>
+                <div class="category-content">
+                    <h3>{{ category.name }}</h3>
+                    <p>{{ category.products.count }}+ mahsulot</p>
+                    <a href="{% url 'products:product_list' %}?category={{ category.id }}" class="category-link">Ko'rish →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about" id="about">
+    <div class="container">
+        <div class="about-content">
+            <div class="about-text">
+                <h2 class="section-title">Rich Store haqida</h2>
+                <p>Rich Store - bu nafis erkaklar kiyimlarining premium kolleksiyasi. Biz har bir mijozimizga yuqori sifatli, zamonaviy va klassik uslubdagi kiyimlarni taqdim etamiz.</p>
+                <p>Bizning maqsadimiz - har bir erkakka o'zining shaxsiy uslubini topishga va ushbu uslub orqali o'zini ishonchli his qilishga yordam berish.</p>
+                <div class="about-features">
+                    <div class="feature-item">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        <span>Premium sifat</span>
+                    </div>
+                    <div class="feature-item">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="3" width="15" height="13"></rect>
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>
+                        <span>Tez yetkazib berish</span>
+                    </div>
+                    <div class="feature-item">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        <span>Ishonchli xizmat</span>
+                    </div>
+                </div>
+            </div>
+            <div class="about-image">
+                <img src="https://images.unsplash.com/photo-1490367532201-b9bc1dc483f6?w=800&h=1000&fit=crop" alt="Rich Store">
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

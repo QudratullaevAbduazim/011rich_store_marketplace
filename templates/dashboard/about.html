@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Biz haqimizda - Rich Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Biz haqimizda</h1>
+        <p>Rich Store tarixi va qadriyatlari</p>
+    </div>
+</div>
+
+<section class="about-story">
+    <div class="container">
+        <div class="story-grid">
+            <div class="story-image">
+                <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&h=1000&fit=crop" alt="Rich Store">
+            </div>
+            <div class="story-content">
+                <h2 class="section-title">Bizning hikoyamiz</h2>
+                <p>Rich Store 2020-yilda tashkil topgan va bugungi kunga qadar O'zbekistondagi eng yaxshi premium erkaklar kiyimlari do'konlaridan biriga aylangan.</p>
+                <p>Biz har bir erkakka o'zining shaxsiy uslubini topishda yordam beramiz. Bizning missiyamiz - yuqori sifatli, zamonaviy va klassik uslubdagi kiyimlarni hamyonbop narxlarda taqdim etish.</p>
+                <div class="story-stats">
+                    <div class="stat">
+                        <h3>4+</h3>
+                        <p>Yillik tajriba</p>
+                    </div>
+                    <div class="stat">
+                        <h3>10,000+</h3>
+                        <p>Xursand mijozlar</p>
+                    </div>
+                    <div class="stat">
+                        <h3>500+</h3>
+                        <p>Mahsulotlar</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="values-section">
+    <div class="container">
+        <h2 class="section-title text-center">Bizning qadriyatlarimiz</h2>
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <h3>Sifat kafolati</h3>
+                <p>Biz faqat yuqori sifatli materiallar va ishlab chiqaruvchilar bilan ishlaymiz</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <h3>Mijoz markazligi</h3>
+                <p>Har bir mijozimiz biz uchun muhim va biz ularning ehtiyojlarini birinchi o'ringa qo'yamiz</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                </div>
+                <h3>Innovatsiya</h3>
+                <p>Biz doimo yangi tendensiyalar va texnologiyalarni kuzatib boramiz</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+                <h3>Tezkor xizmat</h3>
+                <p>Buyurtmalaringizni tez va sifatli yetkazib beramiz</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="team-section">
+    <div class="container">
+        <h2 class="section-title text-center">Bizning jamoa</h2>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="member-image">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop" alt="Team">
+                </div>
+                <h3>Aziz Karimov</h3>
+                <p class="member-role">Asoschisi va CEO</p>
+            </div>
+            <div class="team-member">
+                <div class="member-image">
+                    <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop" alt="Team">
+                </div>
+                <h3>Sardor Aliyev</h3>
+                <p class="member-role">Kreativ direktor</p>
+            </div>
+            <div class="team-member">
+                <div class="member-image">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=400&fit=crop" alt="Team">
+                </div>
+                <h3>Jasur Rahimov</h3>
+                <p class="member-role">Marketing menejeri</p>
+            </div>
+            <div class="team-member">
+                <div class="member-image">
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop" alt="Team">
+                </div>
+                <h3>Nodir Tursunov</h3>
+                <p class="member-role">Mijozlar bilan aloqa</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Bizning kolleksiyani ko'ring</h2>
+            <p>Premium erkaklar kiyimlari sizni kutmoqda</p>
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary">Xarid qilish</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

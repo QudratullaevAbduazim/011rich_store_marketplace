@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Statistika - Rich Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="container-fluid">
+        <div class="dashboard-layout">
+            <aside class="dashboard-sidebar">
+                <div class="sidebar-menu">
+                    <a href="{% url 'dashboard:admin-pannel' %}" class="menu-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="{% url 'dashboard:admin-products' %}" class="menu-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        </svg>
+                        Mahsulotlar
+                    </a>
+                    <a href="{% url 'dashboard:admin-orders' %}" class="menu-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line>
+                        </svg>
+                        Buyurtmalar
+                    </a>
+                    <a href="{% url 'dashboard:admin-stats' %}" class="menu-item active">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3v18h18"></path>
+                            <path d="M7 14l3-3 4 4 5-6"></path>
+                        </svg>
+                        Statistika
+                    </a>
+                </div>
+            </aside>
+
+            <main class="dashboard-main">
+                <div class="dashboard-header">
+                    <h1>Statistika</h1>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(212,175,55,0.1); color: var(--gold);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Jami buyurtmalar</p>
+                            <h3 class="stat-value">{{ total_orders }}</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(39,174,96,0.1); color: #27ae60;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12l5 5L20 7"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">So‘nggi 7 kun</p>
+                            <h3 class="stat-value">{{ last_7_count }}</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(52,152,219,0.1); color: #3498db;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 12h18"></path>
+                                <path d="M12 3v18"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">O‘sish (%)</p>
+                            <h3 class="stat-value">{{ growth }}%</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-table" style="margin-top: 10px;">
+                    <div class="table-header">
+                        <h2>Oylar bo‘yicha buyurtmalar</h2>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-bars">
+                            {% for m in month_data %}
+                                <div class="chart-bar">
+                                    <div class="bar" style="height: {{ m.percent }}%;" title="{{ m.count }}"></div>
+                                    <span>{{ m.label }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-table" style="margin-top: 30px;">
+                    <div class="table-header">
+                        <h2>Status bo‘yicha</h2>
+                    </div>
+                    <div class="status-grid">
+                        <div class="status-card">
+                            <div class="status-label">Kutilmoqda</div>
+                            <div class="status-value">{{ status_counts.pending }}</div>
+                        </div>
+                        <div class="status-card">
+                            <div class="status-label">Jarayonda</div>
+                            <div class="status-value">{{ status_counts.processing }}</div>
+                        </div>
+                        <div class="status-card">
+                            <div class="status-label">Yuborildi</div>
+                            <div class="status-value">{{ status_counts.shipped }}</div>
+                        </div>
+                        <div class="status-card">
+                            <div class="status-label">Yetkazildi</div>
+                            <div class="status-value">{{ status_counts.delivered }}</div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+</div>
+{% endblock %}

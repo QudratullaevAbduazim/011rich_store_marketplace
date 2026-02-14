@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Savatcha - Rich Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="cart-section">
+    <div class="container">
+        <h1 class="page-title">Savatingiz</h1>
+        
+        {% if cart_items %}
+        <div class="cart-layout">
+            <div class="cart-items">
+                {% for item in cart_items %}
+                <div class="cart-item">
+                    <div class="item-image">
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}">
+                    </div>
+                    <div class="item-details">
+                        <h3 class="item-name">{{ item.product.title }}</h3>
+                        <p class="item-meta">
+                            Kategoriya: {{ item.product.category }}
+                            {% if item.size or item.colour %}
+                                • {{ item.size|default:'-' }} / {{ item.colour|default:'-' }}
+                            {% endif %}
+                        </p>
+                        <form class="item-qty" method="post" action="{% url 'payments:cart' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <input class="qty-input" type="number" name="quantity" value="{{ item.quantity }}" min="1">
+                            <button type="submit" class="qty-update-btn">Yangilash</button>
+                        </form>
+                    </div>
+                    <div class="item-price">
+                        <p class="price">{{ item.total_price|floatformat:0 }} so'm</p>
+                        <form method="post" action="{% url 'payments:cart' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <button type="submit" class="remove-btn">O'chirish</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-summary">
+                <h2>Jami hisob</h2>
+                <div class="summary-row">
+                    <span>Mahsulotlar:</span>
+                    <span>{{ subtotal|floatformat:0 }} so'm</span>
+                </div>
+                <div class="summary-row">
+                    <span>Yetkazib berish:</span>
+                    <span class="free">Bepul</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-row total">
+                    <span>Jami:</span>
+                    <span>{{ total|floatformat:0 }} so'm</span>
+                </div>
+                <a href="{% url 'payments:checkout' %}" class="btn btn-primary checkout-btn">Buyurtma berish</a>
+                <a href="{% url 'products:product_list' %}" class="continue-shopping">← Xaridni davom ettirish</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <h2>Savatingiz bo'sh</h2>
+            <p>Mahsulotlarni ko'rish va xarid qilish uchun katalogga o'ting</p>
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary">Xarid qilish</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

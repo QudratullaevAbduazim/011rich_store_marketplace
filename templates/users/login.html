@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Kirish - Rich Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-section">
+    <div class="auth-container">
+        <div class="auth-image">
+            <img src="https://images.unsplash.com/photo-1490367532201-b9bc1dc483f6?w=800&h=1000&fit=crop" alt="Fashion">
+        </div>
+        
+        <div class="auth-forms">
+            <div class="form-container" id="login-form">
+                <h2>Xush kelibsiz</h2>
+                <p class="form-subtitle">Hisobingizga kiring</p>
+                
+                <form method="post" action="{% url 'users:login' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Parol</label>
+                        <input type="password" name="password" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="remember">
+                            <span>Eslab qolish</span>
+                        </label>
+                        <a href="{% url 'dashboard:contact' %}" class="forgot-link">Parolni unutdingizmi?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Kirish</button>
+                </form>
+                
+                <p class="switch-form">Hisobingiz yo'qmi? <a href="#" onclick="switchForm('register')">Ro'yxatdan o'tish</a></p>
+            </div>
+
+            <div class="form-container" id="register-form" style="display: none;">
+                <h2>Ro'yxatdan o'tish</h2>
+                <p class="form-subtitle">Yangi hisob yarating</p>
+                
+                <form method="post" action="{% url 'users:register' %}">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ism</label>
+                            <input type="text" name="first_name" placeholder="Ismingiz" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Familiya</label>
+                            <input type="text" name="last_name" placeholder="Familiyangiz" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telefon</label>
+                        <input type="tel" name="phone" placeholder="+998 90 123 45 67" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Parol</label>
+                        <input type="password" name="password1" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Parolni tasdiqlang</label>
+                        <input type="password" name="password2" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Ro'yxatdan o'tish</button>
+                </form>
+                
+                <p class="switch-form">Allaqachon hisobingiz bormi? <a href="#" onclick="switchForm('login')">Kirish</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchForm(form) {
+    if (form === 'register') {
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('register-form').style.display = 'block';
+    } else {
+        document.getElementById('register-form').style.display = 'none';
+        document.getElementById('login-form').style.display = 'block';
+    }
+}
+</script>
+{% endblock %}

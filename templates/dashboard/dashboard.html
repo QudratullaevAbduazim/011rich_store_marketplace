@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Rich Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="container-fluid">
+        <div class="dashboard-layout">
+            <aside class="dashboard-sidebar">
+                <div class="sidebar-menu">
+                    <a href="{% url 'dashboard:admin-pannel' %}" class="menu-item active">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="{% url 'dashboard:admin-products' %}" class="menu-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        </svg>
+                        Mahsulotlar
+                    </a>
+                    <a href="{% url 'dashboard:admin-orders' %}" class="menu-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line>
+                        </svg>
+                        Buyurtmalar
+                    </a>
+                    <a href="{% url 'dashboard:admin-stats' %}" class="menu-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3v18h18"></path>
+                            <path d="M7 14l3-3 4 4 5-6"></path>
+                        </svg>
+                        Statistika
+                    </a>
+                </div>
+            </aside>
+
+            <main class="dashboard-main">
+                <div class="dashboard-header">
+                    <h1>Dashboard</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="showAddProductModal()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Mahsulot qo'shish
+                        </button>
+                        <button class="btn btn-primary" onclick="showAddCategoryModal()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 5v14"></path><path d="M5 12h14"></path>
+                            </svg>
+                            Kategoriya qo'shish
+                        </button>
+                        <button class="btn btn-primary" onclick="showAddCardModal()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                <line x1="1" y1="10" x2="23" y2="10"></line>
+                            </svg>
+                            Karta qo'shish
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(212,175,55,0.1); color: var(--gold);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Jami mahsulotlar</p>
+                            <h3 class="stat-value">{{ total_products }}</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(39,174,96,0.1); color: #27ae60;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Jami buyurtmalar</p>
+                            <h3 class="stat-value">{{ total_orders }}</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card--bank" role="button"
+                         onclick="showUpdateCardModal(this)"
+                         {% if staff_card %}
+                         data-id="{{ staff_card.id }}"
+                         data-number="{{ staff_card.number|default:''|escape }}"
+                         data-name="{{ staff_card.name|default:''|escape }}"
+                         data-type="{{ staff_card.type|default:''|escape }}"
+                         {% endif %}>
+                        <div class="bank-card-mini">
+                            <div class="bank-chip"></div>
+                            <div class="bank-lines"></div>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Karta ma'lumotlari</p>
+                            {% if staff_card %}
+                                <div class="bank-number">{{ staff_card.number }}</div>
+                                <div class="bank-owner">{{ staff_card.name }}</div>
+                            {% else %}
+                                <div class="bank-number">Karta qo‘shilmagan</div>
+                                <div class="bank-owner">Bosib qo‘shing →</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-table">
+                    <div class="table-header">
+                        <h2>Exclusive Overview</h2>
+                    </div>
+                    <div class="exclusive-grid">
+                        <div class="exclusive-card">
+                            <div class="exclusive-label">Mahsulotlar</div>
+                            <div class="exclusive-value">{{ total_products }}</div>
+                            <a href="{% url 'dashboard:admin-products' %}" class="exclusive-link">Boshqarish →</a>
+                        </div>
+                        <div class="exclusive-card">
+                            <div class="exclusive-label">Buyurtmalar</div>
+                            <div class="exclusive-value">{{ total_orders }}</div>
+                            <a href="{% url 'dashboard:admin-orders' %}" class="exclusive-link">Ko‘rish →</a>
+                        </div>
+                        <div class="exclusive-card">
+                            <div class="exclusive-label">Statistika</div>
+                            <div class="exclusive-value">Live</div>
+                            <a href="{% url 'dashboard:admin-stats' %}" class="exclusive-link">Analitika →</a>
+                        </div>
+                        <div class="exclusive-card">
+                            <div class="exclusive-label">Tezkor</div>
+                            <div class="exclusive-value">+</div>
+                            <button class="exclusive-link" onclick="showAddProductModal()">Mahsulot qo‘shish →</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+{% include 'dashboard/product_modals.html' %}
+{% endblock %}
